@@ -14,8 +14,7 @@ export default function Register(){
       const res = await fetch('http://localhost:4000/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pass,name})})
       const data = await res.json()
       if(res.ok){
-        localStorage.setItem('token', data.token)
-        window.location.href = '/home'
+      window.location.href = '/login?success=1';
       } else setErr(data.message || 'erro')
     }catch(e){ setErr('Não foi possível conectar ao backend') }
   }

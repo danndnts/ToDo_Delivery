@@ -1,5 +1,7 @@
 import React, {useState} from 'react'
 export default function Login(){
+  const params = new URLSearchParams(window.location.search)
+  const successMsg = params.get("success") === "1"
   const [email,setEmail]=useState('')
   const [pass,setPass]=useState('')
   const [err,setErr]=useState('')
@@ -19,10 +21,18 @@ export default function Login(){
         setErr(data.message || 'erro')
       }
     }catch(err){ setErr('Unable to connect to backend') }
+    
   }
   return (
-    <div className="card slide-up">
+    <div className="card slide-up"> 
+      {successMsg && (
+        <div className="success">
+          Conta criada com sucesso! Faça login.
+        </div>)}
+      <img src="img/logo.png" alt="logo" className="logo" />
+
       <h2>Login</h2>
+      
       <form onSubmit={submit}>
         <input placeholder="email" value={email} onChange={e=>setEmail(e.target.value)} /><br/>
         <input placeholder="password" value={pass} onChange={e=>setPass(e.target.value)} type="password"/><br/>

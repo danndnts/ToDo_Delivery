@@ -46,13 +46,15 @@ export default function Home(){
         <div className="profile">
           <div className="avatar">{user? user.email.charAt(0).toUpperCase() : ''}</div>
           <div className="meta">
-            <div className="name">{user? user.email : 'Usuário'}</div>
-            <div className="small">Bem vindo</div>
+            <div className="name">{user ? (user.name || "Usuário") : "Usuário"}</div>
+            <div className="small">{user ? user.email : ""}</div>
+
           </div>
         </div>
         <button className="btn-logout" onClick={logout}>Sair</button>
       </aside>
       <main className="main">
+        
         <h2>Minhas Tasks</h2>
         <form onSubmit={add} className="add-form">
           <input value={text} onChange={e=>setText(e.target.value)} placeholder="Nova tarefa" />

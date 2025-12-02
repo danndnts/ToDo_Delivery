@@ -12,7 +12,7 @@ app.use(bodyParser.json())
 
 const DBSOURCE = path.join(__dirname,'db.sqlite')
 const db = new sqlite3.Database(DBSOURCE, (err)=>{ if(err) console.error(err); else {
-  db.run(`CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, email TEXT UNIQUE, password TEXT)`)
+  db.run(`CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY,  email TEXT UNIQUE,  password TEXT,  name TEXT)`)
   db.run(`CREATE TABLE IF NOT EXISTS tasks (id INTEGER PRIMARY KEY, userId INTEGER, title TEXT, done INTEGER DEFAULT 0)`)
   // create a demo user
   const pwd = bcrypt.hashSync('senha',8)
@@ -39,22 +39,22 @@ app.post('/api/auth/register', (req, res) => {
   const { email, password, name } = req.body
   if(!email || !password) return res.status(400).json({message:'email/password required'})
   const pwd = bcrypt.hashSync(password, 8)
-  db.run('INSERT INTO users (email,password) VALUES (?,?)', [email, pwd], function(err){
+  db.run('INSERT INTO users (email,password,name) VALUES (?,?,?)', [email, pwd, name || null], function(err){
     if(err){
       if(err.message && err.message.includes('UNIQUE')) return res.status(400).json({message:'email exists'})
       return res.status(500).json({message:'db error'})
     }
     const id = this.lastID
-    const token = jwt.sign({id:id,email:email}, SECRET, {expiresIn:'8h'})
+    const token = jwt.sign({id:id,email:email,name:name}, SECRET, {expiresIn:'8h'})
     res.json({token})
   })
 })
 
 // get current user
 app.get('/api/me', auth, (req, res) => {
-  db.get('SELECT id,email FROM users WHERE id=?', [req.user.id], (err,row)=>{
+  db.get('SELECT id,email,name FROM users WHERE id=?', [req.user.id], (err,row)=>{
     if(err || !row) return res.status(404).json({message:'not found'})
-    res.json({id:row.id,email:row.email})
+    res.json({ id: row.id, email: row.email, name: row.name })
   })
 })
 
